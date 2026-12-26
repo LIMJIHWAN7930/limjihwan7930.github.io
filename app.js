@@ -4,7 +4,7 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const view = $('#view'), viewer = $('#viewer'), strip = $('#strip');
-const CAREER = [['2009. 09', 'Dextor Design'], ['2010. 10', 'Hyun & Jeon Design Partners'], ['2015. 03', 'HYUNDAI Design'], ['2023. 07', '주식회사 다봄디자인'], ['2023. 08', '(주)성진종합건설']];
+const CAREER = [['2009. 09', 'Dextor Design'], ['2010. 10', 'Hyun & Jeon Design Partners'], ['2015. 03', 'HYUNDAI Design'], ['2023. 07', '주식회사 다봄디자인'], ['2023. 08', '(주)성진종합건설'], ['2024. 05', '(주)이룸건설개발']];
 const ALSO = [['Archidaily (2012.01)', 'Tanbeol-dong 243 Building'], ['Atlas of world Architecture (2012)', 'Tanbeol-dong 243 Building'], ['전원속의 내집 (2012.07)', 'Yangpyeong J House']];
 const CONTACT = [['전화', '010-9297-7930', 'tel:010-9297-7930'], ['이메일', 'kyungbean@gmail.com', 'mailto:kyungbean@gmail.com'], ['이메일', 'lkb7931@naver.com', 'mailto:lkb7931@naver.com'], ['카카오톡', 'lkb7930']];
 let projects = [], works = [], articles = [], wall = [];
