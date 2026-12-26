@@ -7,7 +7,7 @@ const view = $('#view'), viewer = $('#viewer'), strip = $('#strip');
 const CAREER = [['2009. 09', 'Dextor Design'], ['2010. 10', 'Hyun & Jeon Design Partners'], ['2015. 03', 'HYUNDAI Design'], ['2023. 07', '주식회사 다봄디자인'], ['2023. 08', '(주)성진종합건설']];
 const ALSO = [['Archidaily (2012.01)', 'Tanbeol-dong 243 Building'], ['Atlas of world Architecture (2012)', 'Tanbeol-dong 243 Building'], ['전원속의 내집 (2012.07)', 'Yangpyeong J House']];
 const CONTACT = [['전화', '010-9297-7930', 'tel:010-9297-7930'], ['이메일', 'kyungbean@gmail.com', 'mailto:kyungbean@gmail.com'], ['이메일', 'lkb7931@naver.com', 'mailto:lkb7931@naver.com'], ['카카오톡', 'lkb7930']];
-let projects = [], works = [], articles = [];
+let projects = [], works = [], articles = [], wall = [];
 
 const file = (p, n) => `img/${p.id}/${String(n).padStart(2, '0')}.jpg`;
 const card = p => `<a class="card" href="#${p.id}"><div class="pic">${p.photos.length ? `<img src="img/${p.id}/cover.jpg" alt="" loading="lazy">` : '사진 준비 중'}</div><b>${esc(p.title)}</b><small>${p.date}</small></a>`;
@@ -22,8 +22,16 @@ const shots = (list, src, alt, from = 0) => {
 };
 let open = null;
 
+// 첫 화면 순서는 사이트를 열 때마다 새로 섞는다. 프로젝트를 보고 돌아올 때는 그대로 둔다.
+function shuffle(list) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
 function home() {
-  view.innerHTML = `<h1 class="sr">임지환 인테리어 포트폴리오</h1><section class="wrap wall" aria-label="대표 사진">${projects.filter(p => p.photos.length).map((p, i) => `<a href="#${p.id}"><img src="img/${p.id}/cover.jpg" alt="${esc(p.title)}" loading="${i < 10 ? 'eager' : 'lazy'}"><span>${esc(p.title)}</span></a>`).join('')}</section>`;
+  view.innerHTML = `<h1 class="sr">임지환 인테리어 포트폴리오</h1><section class="wrap wall" aria-label="대표 사진">${wall.map((p, i) => `<a href="#${p.id}"><img src="img/${p.id}/cover.jpg" alt="${esc(p.title)}" loading="${i < 18 ? 'eager' : 'lazy'}"><span>${esc(p.title)}</span></a>`).join('')}</section>`;
 }
 function list() {
   view.innerHTML = `<section class="wrap head"><h1>Project</h1></section><section class="wrap grid">${projects.map(card).join('')}</section>`;
@@ -88,6 +96,6 @@ $('#close').onclick = () => viewer.close();
 viewer.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); go(d); } });
 addEventListener('hashchange', route);
 const get = f => fetch(`data/${f}.json`).then(r => r.ok ? r.json() : Promise.reject(f));
-Promise.all([get('projects'), get('works'), get('press')]).then(r => { [projects, works, articles] = r; route(); })
+Promise.all([get('projects'), get('works'), get('press')]).then(r => { [projects, works, articles] = r; wall = shuffle(projects.filter(p => p.photos.length)); route(); })
   .catch(() => view.innerHTML = '<p class="wrap head">내용을 불러오지 못했습니다. 새로고침해 주세요.</p>');
 }
