@@ -4,9 +4,10 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const view = $('#view'), viewer = $('#viewer'), strip = $('#strip');
-const CAREER = [['2009. 09', 'Dextor Design'], ['2010. 10', 'Hyun & Jeon Design Partners'], ['2015. 03', 'HYUNDAI Design'], ['2023. 07', '주식회사 다봄디자인'], ['2023. 08', '(주)성진종합건설'], ['2024. 05', '(주)이룸건설개발']];
+const CAREER = [['2009. 09', 'Dextor Design 근무'], ['2010. 10', 'Hyun & Jeon Design Partners 근무'], ['2015. 03', 'HYUNDAI Design 근무'], ['2023. 07', '주식회사 다봄디자인'], ['2023. 08', '(주)성진종합건설'], ['2024. 05', '(주)이룸건설개발']];
+const PRESS = [['Archiworld 203', 'Yangpyeong J House'], ['Archiworld 204', 'Coffee House'], ['Archiworld 204', 'Tanbeol-dong 243 Building'], ['Archidaily (2012.01)', 'Tanbeol-dong 243 Building'], ['Atlas of world Architecture (2012)', 'Tanbeol-dong 243 Building'], ['전원속의 내집 (2012.07)', 'Yangpyeong J House'], ['I+PLUS 03', 'The Apartment in Nonhyun (ACROHILLS)']];
 const ALSO = [['Archidaily (2012.01)', 'Tanbeol-dong 243 Building'], ['Atlas of world Architecture (2012)', 'Tanbeol-dong 243 Building'], ['전원속의 내집 (2012.07)', 'Yangpyeong J House']];
-const CONTACT = [['전화', '010-9297-7930', 'tel:010-9297-7930'], ['이메일', 'kyungbean@gmail.com', 'mailto:kyungbean@gmail.com'], ['이메일', 'lkb7931@naver.com', 'mailto:lkb7931@naver.com'], ['카카오톡', 'lkb7930']];
+const CONTACT = [['전화', '010-9297-7930', 'tel:010-9297-7930'], ['이메일', 'lkb7931@naver.com', 'mailto:lkb7931@naver.com'], ['카카오톡', 'lkb7930']];
 let projects = [], works = [], articles = [], wall = [];
 
 const file = (p, n) => `img/${p.id}/${String(n).padStart(2, '0')}.jpg`;
@@ -20,6 +21,7 @@ const shots = (list, src, alt, from = 0) => {
   });
   return `<div class="shots">${cols.filter(c => c.length).map(c => `<div>${c.join('')}</div>`).join('')}</div>`;
 };
+const thumbs = p => `<div class="thumbs">${p.photos.map((_, i) => `<button type="button" data-i="${i}" aria-label="사진 ${i + 1} 크게 보기"><img src="${file(p, i + 1)}" alt="${esc(p.title)} 사진 ${i + 1}" loading="${i < 10 ? 'eager' : 'lazy'}"></button>`).join('')}</div>`;
 let open = null;
 
 // 첫 화면 순서는 사이트를 열 때마다 새로 섞는다. 프로젝트를 보고 돌아올 때는 그대로 둔다.
@@ -38,15 +40,16 @@ function list() {
 }
 function project(p) {
   const i = projects.indexOf(p), a = projects[i - 1], b = projects[i + 1];
-  view.innerHTML = `<section class="wrap head"><h1>${esc(p.title)}</h1><p>${p.date}</p></section><section class="wrap">${p.photos.length ? shots(p.photos, n => file(p, n), p.title) : '<p>사진 준비 중</p>'}
+  view.innerHTML = `<section class="wrap head"><h1>${esc(p.title)}</h1><p>${p.date}</p></section><section class="wrap">${p.photos.length ? thumbs(p) : '<p>사진 준비 중</p>'}
   <div class="near">${a ? `<a href="#${a.id}"><small>이전 프로젝트</small>${esc(a.title)}</a>` : '<span></span>'}${b ? `<a href="#${b.id}"><small>다음 프로젝트</small>${esc(b.title)}</a>` : ''}</div></section>`;
   open = { list: p.photos, src: n => file(p, n), alt: p.title };
 }
 function profile() {
   const years = [...new Set(works.map(w => w[0].slice(0, 4)))];
   view.innerHTML = `<section class="wrap head"><h1>임지환 Lim Ji Hwan</h1></section>
-  <section class="wrap"><div class="split"><h2>경력</h2><ul class="rows">${CAREER.map(c => `<li><time>${c[0]}</time><span>${esc(c[1])}</span></li>`).join('')}</ul></div>
-  <div class="split"><h2>프로젝트</h2><div>${years.map(y => `<div class="year"><h3>${y}</h3><ul class="rows">${works.filter(w => w[0].startsWith(y)).map(w => `<li><time>${w[0].slice(6)}월</time>${w[2] ? `<a href="#${w[2]}">${esc(w[1])}</a>` : `<span>${esc(w[1])}</span>`}</li>`).join('')}</ul></div>`).join('')}</div></div></section>`;
+  <section class="wrap"><div class="split"><h2>Biography</h2><ul class="rows">${CAREER.map(c => `<li><time>${c[0]}</time><span>${esc(c[1])}</span></li>`).join('')}</ul></div>
+  <div class="split"><h2>Project</h2><div>${years.map(y => `<div class="year"><h3>${y}</h3><ul class="rows">${works.filter(w => w[0].startsWith(y)).map(w => `<li><time>${w[0].slice(6)}월</time>${w[2] ? `<a href="#${w[2]}">${esc(w[1])}</a>` : `<span>${esc(w[1])}</span>`}</li>`).join('')}</ul></div>`).join('')}</div></div>
+  <div class="split"><h2>Press</h2><ul class="rows books">${PRESS.map(c => `<li><time>${esc(c[0])}</time><span>${esc(c[1])}</span></li>`).join('')}</ul></div></section>`;
 }
 function press() {
   const src = n => `img/press/${String(n).padStart(2, '0')}.jpg`;
