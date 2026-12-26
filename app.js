@@ -95,7 +95,7 @@ $('#next').onclick = () => go(1);
 $('#close').onclick = () => viewer.close();
 viewer.addEventListener('keydown', e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); go(d); } });
 addEventListener('hashchange', route);
-const get = f => fetch(`data/${f}.json`).then(r => r.ok ? r.json() : Promise.reject(f));
+const get = f => fetch(`data/${f}.json`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : Promise.reject(f));
 Promise.all([get('projects'), get('works'), get('press')]).then(r => { [projects, works, articles] = r; wall = shuffle(projects.filter(p => p.photos.length)); route(); })
   .catch(() => view.innerHTML = '<p class="wrap head">내용을 불러오지 못했습니다. 새로고침해 주세요.</p>');
 }
