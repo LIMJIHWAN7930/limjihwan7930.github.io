@@ -4,12 +4,10 @@
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const view = $('#view'), viewer = $('#viewer'), strip = $('#strip');
-const HERO = 'dongjak-town';
-const TYPES = ['전체', '공공·교육', '업무', '주거', '상업'];
 const CAREER = [['2009. 09', 'Dextor Design'], ['2010. 10', 'Hyun & Jeon Design Partners'], ['2015. 03', 'HYUNDAI Design'], ['2023. 07', '주식회사 다봄디자인'], ['2023. 08', '(주)성진종합건설']];
 const ALSO = [['Archidaily (2012.01)', 'Tanbeol-dong 243 Building'], ['Atlas of world Architecture (2012)', 'Tanbeol-dong 243 Building'], ['전원속의 내집 (2012.07)', 'Yangpyeong J House']];
 const CONTACT = [['전화', '010-9297-7930', 'tel:010-9297-7930'], ['이메일', 'kyungbean@gmail.com', 'mailto:kyungbean@gmail.com'], ['이메일', 'lkb7931@naver.com', 'mailto:lkb7931@naver.com'], ['카카오톡', 'lkb7930']];
-let projects = [], works = [], articles = [], type = '전체';
+let projects = [], works = [], articles = [];
 
 const file = (p, n) => `img/${p.id}/${String(n).padStart(2, '0')}.jpg`;
 const card = p => `<a class="card" href="#${p.id}"><div class="pic">${p.photos.length ? `<img src="img/${p.id}/cover.jpg" alt="" loading="lazy">` : '사진 준비 중'}</div><b>${esc(p.title)}</b><small>${p.date}</small></a>`;
@@ -25,21 +23,14 @@ const shots = (list, src, alt, from = 0) => {
 let open = null;
 
 function home() {
-  const h = projects.find(p => p.id === HERO);
-  view.innerHTML = `<section class="wrap hero"><div><h1>임지환 인테리어 포트폴리오</h1><p>주거부터 공공시설까지, 설계와 시공</p><p class="now"><span>${h.date}</span>${esc(h.title)}</p></div><a href="#${h.id}"><img src="${file(h, 1)}" alt="${esc(h.title)}"></a></section>
-  <div class="wrap pick" role="group" aria-label="유형별 보기">${TYPES.map(t => `<button type="button" aria-pressed="${t === type}">${t}</button>`).join('')}</div><section class="wrap grid" aria-label="프로젝트"></section>`;
-  const fill = () => view.querySelector('.grid').innerHTML = projects.filter(p => type === '전체' || p.type === type).map(card).join('');
-  view.querySelector('.pick').onclick = e => {
-    if (e.target.tagName !== 'BUTTON') return;
-    type = e.target.textContent;
-    view.querySelectorAll('.pick button').forEach(b => b.setAttribute('aria-pressed', b === e.target));
-    fill();
-  };
-  fill();
+  view.innerHTML = `<h1 class="sr">임지환 인테리어 포트폴리오</h1><section class="wrap wall" aria-label="대표 사진">${projects.filter(p => p.photos.length).map((p, i) => `<a href="#${p.id}"><img src="img/${p.id}/cover.jpg" alt="${esc(p.title)}" loading="${i < 10 ? 'eager' : 'lazy'}"><span>${esc(p.title)}</span></a>`).join('')}</section>`;
+}
+function list() {
+  view.innerHTML = `<section class="wrap head"><h1>Project</h1></section><section class="wrap grid">${projects.map(card).join('')}</section>`;
 }
 function project(p) {
   const i = projects.indexOf(p), a = projects[i - 1], b = projects[i + 1];
-  view.innerHTML = `<section class="wrap head"><h1>${esc(p.title)}</h1><p>${p.date} · ${p.type}</p></section><section class="wrap">${p.photos.length ? shots(p.photos, n => file(p, n), p.title) : '<p>사진 준비 중</p>'}
+  view.innerHTML = `<section class="wrap head"><h1>${esc(p.title)}</h1><p>${p.date}</p></section><section class="wrap">${p.photos.length ? shots(p.photos, n => file(p, n), p.title) : '<p>사진 준비 중</p>'}
   <div class="near">${a ? `<a href="#${a.id}"><small>이전 프로젝트</small>${esc(a.title)}</a>` : '<span></span>'}${b ? `<a href="#${b.id}"><small>다음 프로젝트</small>${esc(b.title)}</a>` : ''}</div></section>`;
   open = { list: p.photos, src: n => file(p, n), alt: p.title };
 }
@@ -63,13 +54,16 @@ function press() {
 function contact() {
   view.innerHTML = `<section class="wrap head"><h1>Contact</h1></section><section class="wrap"><ul class="reach">${CONTACT.map(c => `<li><span>${c[0]}</span>${c[2] ? `<a href="${c[2]}">${c[1]}</a>` : `<b>${c[1]}</b>`}<button type="button" data-copy="${c[1]}">복사</button></li>`).join('')}</ul></section>`;
 }
+let homeY = 0;
+addEventListener('scroll', () => { if (view.querySelector('.wall')) homeY = scrollY; }, { passive: true });
 function route() {
   if (viewer.open) viewer.close();
   const id = location.hash.slice(1), p = projects.find(x => x.id === id);
-  const pages = { profile, press, contact }, key = pages[id] ? id : 'projects';
+  const pages = { projects: list, profile, press, contact }, key = p ? 'projects' : pages[id] ? id : '';
   p ? project(p) : (pages[id] || home)();
   document.querySelectorAll('nav a').forEach(a => a.hash === '#' + key ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  scrollTo(0, 0);
+  scrollTo(0, (view.dataset.now === undefined || p || pages[id]) ? 0 : homeY);
+  view.dataset.now = id;
 }
 const at = () => Math.round(strip.scrollLeft / strip.clientWidth);
 const go = d => strip.children[at() + d]?.scrollIntoView({ inline: 'center', behavior: 'smooth' });
